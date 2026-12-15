@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPEL - UPP Kelas III Baranusa | Dashboard Bongkar Muat &amp; PNBP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js untuk Visualisasi Data Modern -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        marine: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            950: '#082f49',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-marine-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo & Identitas Instansi (Ketuk 5x pada logo pelabuhan: saat publik membuka login Admin, saat Admin membuka Ganti User & Password) -->
+                <div class="flex items-center gap-3 select-none group">
+                    <div onclick="handlePortLogoSecretTrigger()" title="Logo Pelabuhan UPP Baranusa" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-marine-800 to-cyan-600 flex items-center justify-center text-white shadow-lg shadow-marine-500/20 group-active:scale-95 transition cursor-pointer">
+                        <i class="fa-solid fa-anchor text-lg md:text-xl"></i>
+                    </div>
+                    <div onclick="handleSecretAdminTrigger()" title="UPP Kelas III Baranusa" class="cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-lg md:text-xl tracking-tight text-marine-950">UPP BARANUSA</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                KEMENHUB
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Sistem Informasi Bongkar Muat, Penumpang, BBM &amp; PNBP</p>
+                    </div>
+                </div>
+
+                <!-- Role Status & Tombol Keluar Admin (Login Admin disembunyikan dari publik) -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div id="roleBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Layanan Informasi Publik</span>
+                    </div>
+
+                    <button id="btnLogoutAdmin" onclick="logoutAdmin()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/15 transition-all active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== BANNER HERO RINGKAS ==================== -->
+    <section class="bg-gradient-to-r from-marine-950 via-marine-900 to-cyan-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M0 100 C 20 0 50 0 100 100 Z" fill="white"></path>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-cyan-200 text-xs font-medium mb-3">
+                        <i class="fa-solid fa-location-dot text-amber-400"></i>
+                        <span>Pulau Pantar, Kabupaten Alor — Nusa Tenggara Timur</span>
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
+                        Transparansi Operasional Kepelabuhanan
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+                        Pantau arus bongkar muat barang, muatan hasil bumi, penumpang naik/turun, suplai BBM, serta realisasi PNBP pada Wilayah Kerja UPP Baranusa.
+                    </p>
+                </div>
+
+                <!-- Filter Pelabuhan (Global Selector) -->
+                <div class="bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/15 flex flex-wrap gap-1.5 self-start lg:self-center">
+                    <button onclick="setPortFilter('ALL')" id="port-btn-ALL" class="port-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-marine-950 shadow cursor-pointer">
+                        <i class="fa-solid fa-layer-group mr-1.5"></i>Semua Wilayah
+                    </button>
+                    <button onclick="setPortFilter('Baranusa')" id="port-btn-Baranusa" class="port-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer">
+                        Pel. Baranusa
+                    </button>
+                    <button onclick="setPortFilter('Bakalang')" id="port-btn-Bakalang" class="port-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer">
+                        Bakalang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- ========================================================= -->
+        <!-- PANEL KHUSUS ADMIN (Tampil saat login sebagai Admin)      -->
+        <!-- ========================================================= -->
+        <section id="adminWorkspace" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border-2 border-amber-400/70 shadow-xl shadow-amber-500/5 overflow-hidden">
+                <div id="adminFormHeader" class="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+                            <i id="adminFormIcon" class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <div>
+                            <h2 id="adminFormTitle" class="font-display font-bold text-lg">Panel Input Data Petugas UPP Baranusa</h2>
+                            <p class="text-xs text-amber-100">Data yang diinput atau diperbarui otomatis tampil di Dashboard Masyarakat</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-center">
+                        <button id="btnCancelEdit" type="button" onclick="cancelEditMode()" class="hidden text-xs bg-slate-900/30 hover:bg-slate-900/50 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
+                            <i class="fa-solid fa-xmark mr-1"></i>Batal Edit
+                        </button>
+                    </div>
+                </div>
+
+                <form id="formInputData" onsubmit="handleAdminSubmit(event)" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <input type="hidden" id="editRecordId" value="">
+
+                    <!-- Pilih Pelabuhan Asal / Kerja -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pelabuhan Kerja *</label>
+                        <select id="inputPelabuhan" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                            <option value="Baranusa">Pelabuhan Baranusa</option>
+                            <option value="Bakalang">Pelabuhan Bakalang</option>
+                        </select>
+                    </div>
+
+                    <!-- Tanggal Transaksi -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tanggal Laporan *</label>
+                        <input type="date" id="inputTanggal" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Jenis Kapal (4 Kategori) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1.5">Jenis Kapal *</label>
+                        <select id="inputJenisKapal" required class="w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:bg-white focus:outline-none">
+                            <option value="KM">KM (Kapal Motor)</option>
+                            <option value="KLM">KLM (Kapal Layar Motor)</option>
+                            <option value="Fery">Fery (Kapal Penyeberangan)</option>
+                            <option value="Promotor">Promotor (Perahu Motor)</option>
+                        </select>
+                    </div>
+
+                    <!-- Nama Kapal -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Kapal / Armada *</label>
+                        <input type="text" id="inputKapal" placeholder="Cth: KM. Sabuk Nusantara 43" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Nomor SPB -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-amber-700 mb-1.5">Nomor SPB *</label>
+                        <input type="text" id="inputNoSpb" placeholder="Cth: SPB.IDBRN.1226.00142" required class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-amber-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Tujuan Pelabuhan -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tujuan Pelabuhan *</label>
+                        <input type="text" id="inputTujuan" placeholder="Cth: Kalabahi / Kupang / Lewoleba" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Volume Bongkar Umum (Ton) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Bongkar Barang Umum (Ton) *</label>
+                        <input type="number" step="0.1" min="0" id="inputBongkar" placeholder="0.0" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Volume Muat Umum (Ton) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Muat Barang Umum (Ton) *</label>
+                        <input type="number" step="0.1" min="0" id="inputMuat" placeholder="0.0" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Muatan Hasil Bumi (Ton & Jenis) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Muatan Hasil Bumi (Ton) *</label>
+                        <input type="number" step="0.1" min="0" id="inputHasilBumiTon" placeholder="Cth: 25.5" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Jenis Hasil Bumi *</label>
+                        <input type="text" id="inputHasilBumiJenis" placeholder="Cth: Kemiri, Kopra, Asam, Mete" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-emerald-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Penumpang Naik & Turun -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-1.5">Penumpang Naik (Orang) *</label>
+                        <input type="number" min="0" id="inputPenumpangNaik" placeholder="0" required class="w-full rounded-xl border border-violet-300 bg-violet-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-violet-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-1.5">Penumpang Turun (Orang) *</label>
+                        <input type="number" min="0" id="inputPenumpangTurun" placeholder="0" required class="w-full rounded-xl border border-violet-300 bg-violet-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-violet-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- BBM yang Diturunkan -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">BBM Diturunkan (Liter) *</label>
+                        <input type="number" step="1" min="0" id="inputBbmLiter" placeholder="Cth: 15000" required class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-rose-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">Jenis BBM *</label>
+                        <select id="inputBbmJenis" required class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3.5 py-2.5 text-sm font-medium focus:border-rose-500 focus:bg-white focus:outline-none">
+                            <option value="Tidak Ada">Tidak Ada Bongkar BBM</option>
+                            <option value="Pertalite & Solar">Pertalite &amp; Bio Solar</option>
+                            <option value="Bio Solar">Bio Solar</option>
+                            <option value="Pertalite">Pertalite</option>
+                            <option value="Minyak Tanah">Minyak Tanah</option>
+                        </select>
+                    </div>
+
+                    <!-- Nilai PNBP (Rupiah) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Realisasi PNBP (Rp) *</label>
+                        <input type="number" min="0" step="1000" id="inputPnbp" placeholder="Cth: 3500000" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-marine-500 focus:bg-white focus:outline-none">
+                    </div>
+
+                    <!-- Tombol Submit -->
+                    <div class="flex items-end">
+                        <button id="btnSubmitAdminForm" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-marine-600 hover:bg-marine-700 text-white font-bold text-sm shadow-lg shadow-marine-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Simpan &amp; Publikasikan Data</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- DASHBOARD PUBLIK (MASYARAKAT)                             -->
+        <!-- ========================================================= -->
+        
+        <!-- Filter Periode Waktu (Per Hari, Per Bulan, Per Tahun, Semua) -->
+        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Periode Laporan:</span>
+                <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+                    <button onclick="setPeriodMode('daily')" id="period-daily" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-marine-800 shadow-sm transition cursor-pointer">
+                        Per Hari
+                    </button>
+                    <button onclick="setPeriodMode('monthly')" id="period-monthly" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Per Bulan
+                    </button>
+                    <button onclick="setPeriodMode('yearly')" id="period-yearly" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Per Tahun
+                    </button>
+                    <button onclick="setPeriodMode('all')" id="period-all" class="period-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Semua Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Dinamis Tanggal / Bulan / Tahun -->
+            <div id="dynamicFilterContainer" class="flex items-center gap-2.5">
+                <label id="dynamicFilterLabel" class="text-xs font-bold text-slate-600">Pilih Tanggal:</label>
+                <input type="date" id="filterDailyInput" onchange="renderDashboard()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 focus:border-marine-500 focus:outline-none">
+                <input type="month" id="filterMonthlyInput" onchange="renderDashboard()" class="hidden rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 focus:border-marine-500 focus:outline-none">
+                <select id="filterYearlyInput" onchange="renderDashboard()" class="hidden rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 focus:border-marine-500 focus:outline-none">
+                    <option value="2026" selected>Tahun 2026</option>
+                    <option value="2025">Tahun 2025</option>
+                    <option value="2024">Tahun 2024</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 6 Kartu Ringkasan KPI (Bongkar/Muat, Hasil Bumi, Penumpang, BBM, PNBP, Kunjungan) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Total Bongkar & Muat Umum -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden group">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Bongkar / Muat Umum</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <h3 id="statBongkar" class="font-display text-2xl font-extrabold text-sky-700">0 T</h3>
+                            <span class="text-slate-300 font-bold">/</span>
+                            <h3 id="statMuat" class="font-display text-2xl font-extrabold text-indigo-700">0 T</h3>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-sky-500"></span> Bongkar (Turun) &nbsp;
+                    <span class="inline-block w-2 h-2 rounded-full bg-indigo-500"></span> Muat (Naik)
+                </p>
+            </div>
+
+            <!-- Muatan Hasil Bumi -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden group">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Muatan Hasil Bumi</p>
+                        <h3 id="statHasilBumi" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">0 Ton</h3>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
+                    <i class="fa-solid fa-leaf text-emerald-500"></i>
+                    <span>Komoditas pertanian &amp; perkebunan lokal</span>
+                </p>
+            </div>
+
+            <!-- Penumpang Naik & Turun -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden group">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-violet-600">Penumpang Naik / Turun</p>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <h3 id="statPenumpangNaik" class="font-display text-2xl font-extrabold text-violet-700">0</h3>
+                            <span class="text-xs font-semibold text-slate-400">Naik</span>
+                            <span class="text-slate-300 font-bold">|</span>
+                            <h3 id="statPenumpangTurun" class="font-display text-2xl font-extrabold text-fuchsia-700">0</h3>
+                            <span class="text-xs font-semibold text-slate-400">Turun</span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <p id="statTotalPenumpang" class="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
+                    <i class="fa-solid fa-person-walking-luggage text-violet-500"></i>
+                    <span>Total mobilitas: 0 Jiwa</span>
+                </p>
+            </div>
+
+            <!-- BBM yang Diturunkan -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden group">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-rose-600">BBM Diturunkan</p>
+                        <h3 id="statBbm" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">0 Liter</h3>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+                        <i class="fa-solid fa-gas-pump"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
+                    <i class="fa-solid fa-droplet text-rose-500"></i>
+                    <span>Suplai BBM masuk wilayah pelabuhan</span>
+                </p>
+            </div>
+
+            <!-- Total PNBP -->
+            <div class="bg-gradient-to-br from-marine-900 to-marine-800 text-white p-6 rounded-3xl shadow-lg shadow-marine-900/15 relative overflow-hidden group">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-cyan-300">Penerimaan PNBP</p>
+                        <h3 id="statPnbp" class="font-display text-xl sm:text-2xl font-extrabold mt-2">Rp 0</h3>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 text-amber-300 flex items-center justify-center text-lg group-hover:scale-110 transition">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-cyan-200 mt-4 flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-check text-emerald-400"></i>
+                    <span>Jasa Labuh, Tambat, Barang &amp; Penumpang</span>
+                </p>
+            </div>
+
+            <!-- Kunjungan Kapal (Dipisah 4 Jenis Kapal) -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden group">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Kunjungan Kapal</p>
+                        <h3 id="statKapal" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5">0 Call</h3>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg group-hover:scale-110 transition">
+                        <i class="fa-solid fa-ship"></i>
+                    </div>
+                </div>
+                <div id="statJenisKapalBreakdown" class="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-4 gap-1 text-center text-[11px]">
+                    <div class="bg-slate-50 rounded-lg py-1">
+                        <span class="block text-slate-400 font-semibold">KM</span>
+                        <span id="countKM" class="font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg py-1">
+                        <span class="block text-slate-400 font-semibold">KLM</span>
+                        <span id="countKLM" class="font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg py-1">
+                        <span class="block text-slate-400 font-semibold">Fery</span>
+                        <span id="countFery" class="font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg py-1">
+                        <span class="block text-slate-400 font-semibold">Promotor</span>
+                        <span id="countPromotor" class="font-bold text-slate-800">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik Visualisasi (Bongkar Muat & Hasil Bumi vs PNBP) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Grafik Bongkar Muat & Hasil Bumi -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-800">Statistik Bongkar, Muat &amp; Hasil Bumi (Ton)</h3>
+                        <p id="chartTitleSub" class="text-xs text-slate-500">Perbandingan volume logistik Pelabuhan Baranusa &amp; Bakalang</p>
+                    </div>
+                </div>
+                <div class="relative h-64 sm:h-72 w-full">
+                    <canvas id="cargoChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Grafik Kontribusi PNBP per Pelabuhan -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">Kontribusi PNBP</h3>
+                    <p class="text-xs text-slate-500">Proporsi penerimaan per pelabuhan</p>
+                </div>
+                <div class="relative h-48 w-full my-4">
+                    <canvas id="pnbpChart"></canvas>
+                </div>
+                <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2 font-medium text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>Pel. Baranusa
+                        </span>
+                        <span id="pnbpBaranusaVal" class="font-bold text-slate-800">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center gap-2 font-medium text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Pel. Bakalang
+                        </span>
+                        <span id="pnbpBakalangVal" class="font-bold text-slate-800">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Rincian Operasional & PNBP -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">Rincian Manifest Bongkar Muat, SPB, Penumpang, BBM &amp; PNBP</h3>
+                    <p class="text-xs text-slate-500">Daftar laporan operasional kapal sesuai filter waktu, pelabuhan &amp; jenis kapal</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <!-- Filter 4 Jenis Kapal -->
+                    <select id="filterJenisKapal" onchange="renderDashboard()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-marine-500">
+                        <option value="ALL">Semua Jenis Kapal</option>
+                        <option value="KM">KM (Kapal Motor)</option>
+                        <option value="KLM">KLM (Kapal Layar Motor)</option>
+                        <option value="Fery">Fery</option>
+                        <option value="Promotor">Promotor</option>
+                    </select>
+                    <!-- Pencarian -->
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="searchTable" onkeyup="renderDashboard()" placeholder="Cari kapal / No. SPB / tujuan..." class="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm focus:outline-none focus:border-marine-500 w-full sm:w-64">
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3.5 px-4 font-bold">Tanggal &amp; No. SPB</th>
+                            <th class="py-3.5 px-4 font-bold">Pelabuhan &amp; Tujuan</th>
+                            <th class="py-3.5 px-4 font-bold">Jenis &amp; Nama Kapal</th>
+                            <th class="py-3.5 px-4 font-bold text-right">Bongkar / Muat</th>
+                            <th class="py-3.5 px-4 font-bold">Muatan Hasil Bumi</th>
+                            <th class="py-3.5 px-4 font-bold text-center">Penumpang (Naik/Turun)</th>
+                            <th class="py-3.5 px-4 font-bold text-right">BBM Diturunkan</th>
+                            <th class="py-3.5 px-4 font-bold text-right">PNBP (Rp)</th>
+                            <th id="thAdminAction" class="hidden py-3.5 px-4 font-bold text-center">Aksi Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Baris data di-render oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="py-12 px-4 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-ship"></i>
+                </div>
+                <h4 class="font-bold text-slate-700">Belum ada data laporan kapal</h4>
+                <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Data manifest kapal masih kosong. Petugas UPP dapat menginput data kunjungan kapal, No. SPB, bongkar muat, penumpang, BBM, dan PNBP melalui Portal Admin.</p>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION WILAYAH KERJA UPP KELAS III BARANUSA (PUBLIK)     -->
+        <!-- ========================================================= -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-marine-50 text-marine-800 text-[11px] font-bold mb-2">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>CAKUPAN OPERASIONAL KEPELABUHANAN</span>
+                    </div>
+                    <h3 class="font-display font-extrabold text-xl text-slate-900">Wilayah Kerja (Wilker) UPP Kelas III Baranusa</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Pelabuhan Baranusa &amp; Bakalang memiliki data operasional aktif, sedangkan Kabir, Marica, Manatang, dan Beang tercantum sebagai keterangan wilayah kerja.</p>
+                </div>
+                <button onclick="setPortFilter('ALL')" class="self-start sm:self-center px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-rotate mr-1.5"></i>Tampilkan Semua Wilayah
+                </button>
+            </div>
+
+            <!-- Pelabuhan Operasional Aktif (Baranusa & Bakalang) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div onclick="setPortFilter('Baranusa')" id="wilker-card-Baranusa" class="wilker-card group p-5 rounded-2xl border border-slate-200 hover:border-marine-500 bg-gradient-to-br from-sky-50/70 to-white hover:shadow-md transition cursor-pointer">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-marine-800 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-anchor"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-marine-100 text-marine-800">Pelabuhan Aktif</span>
+                                <h4 class="font-display font-bold text-base text-slate-900 mt-0.5">Pelabuhan Baranusa</h4>
+                            </div>
+                        </div>
+                        <span id="wilker-count-Baranusa" class="text-xs font-bold text-marine-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">0 Call</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3 leading-relaxed">Kecamatan Pantar Barat — Pencatatan bongkar muat, hasil bumi, penumpang naik/turun, BBM, SPB &amp; PNBP.</p>
+                </div>
+
+                <div onclick="setPortFilter('Bakalang')" id="wilker-card-Bakalang" class="wilker-card group p-5 rounded-2xl border border-slate-200 hover:border-marine-500 bg-gradient-to-br from-amber-50/50 to-white hover:shadow-md transition cursor-pointer">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-ferry"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">Pelabuhan Aktif</span>
+                                <h4 class="font-display font-bold text-base text-slate-900 mt-0.5">Pelabuhan Bakalang</h4>
+                            </div>
+                        </div>
+                        <span id="wilker-count-Bakalang" class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">0 Call</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3 leading-relaxed">Kecamatan Pantar Timur — Pencatatan bongkar muat, hasil bumi, penumpang naik/turun, BBM, SPB &amp; PNBP.</p>
+                </div>
+            </div>
+
+            <!-- Keterangan Wilayah Kerja: Kabir, Marica, Manatang, Beang -->
+            <div class="pt-4 border-t border-slate-100">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Keterangan Wilayah Kerja Lainnya</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70">
+                        <div class="flex items-center gap-2 text-slate-800 font-display font-bold text-sm">
+                            <i class="fa-solid fa-circle-info text-marine-600 text-xs"></i>
+                            <span>Kabir</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Keterangan wilayah kerja UPP Baranusa di area Kabir, Pulau Pantar.</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70">
+                        <div class="flex items-center gap-2 text-slate-800 font-display font-bold text-sm">
+                            <i class="fa-solid fa-circle-info text-marine-600 text-xs"></i>
+                            <span>Marica</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Keterangan wilayah kerja UPP Baranusa di area Marica, Pulau Pantar.</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70">
+                        <div class="flex items-center gap-2 text-slate-800 font-display font-bold text-sm">
+                            <i class="fa-solid fa-circle-info text-marine-600 text-xs"></i>
+                            <span>Manatang</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Keterangan wilayah kerja UPP Baranusa di area Manatang, Pulau Pantar.</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70">
+                        <div class="flex items-center gap-2 text-slate-800 font-display font-bold text-sm">
+                            <i class="fa-solid fa-circle-info text-marine-600 text-xs"></i>
+                            <span>Beang</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Keterangan wilayah kerja UPP Baranusa di area Beang, Pulau Pantar.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-anchor text-marine-700"></i>
+                <span class="font-semibold text-slate-700">Kantor Unit Penyelenggara Pelabuhan (UPP) Kelas III Baranusa</span>
+            </div>
+            <p>Pelabuhan Baranusa &amp; Bakalang • Wilker: Kabir, Marica, Manatang &amp; Beang • Kab. Alor, NTT</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL LOGIN ADMIN TERSEMBUNYI ==================== -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex justify-between items-center mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-marine-100 text-marine-800 flex items-center justify-center">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Otorisasi Petugas UPP</h3>
+                        <p class="text-xs text-slate-500">Akses khusus pengelolaan data operasional</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Username Petugas</label>
+                    <input type="text" id="adminUser" placeholder="Masukkan username" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-marine-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                    <input type="password" id="adminPass" placeholder="Masukkan password" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-marine-500 focus:outline-none">
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600">
+                    <span class="font-bold text-slate-700">Info:</span> Gunakan akun petugas UPP yang aktif. Jika sudah diganti, gunakan username &amp; password terbaru.
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-marine-900 hover:bg-marine-800 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+                    Masuk ke Panel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL GANTI USERNAME & PASSWORD ADMIN ==================== -->
+    <div id="credentialModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex justify-between items-center mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900">Ganti Username &amp; Password</h3>
+                        <p class="text-xs text-slate-500">Perbarui kredensial login Admin UPP Baranusa</p>
+                    </div>
+                </div>
+                <button onclick="closeCredentialModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleUpdateCredentials(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Username Baru *</label>
+                    <input type="text" id="newAdminUser" placeholder="Masukkan username baru" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-marine-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password Baru *</label>
+                    <input type="password" id="newAdminPass" placeholder="Minimal 4 karakter" minlength="4" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-marine-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Konfirmasi Password Baru *</label>
+                    <input type="password" id="confirmAdminPass" placeholder="Ulangi password baru" minlength="4" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-marine-500 focus:outline-none">
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="resetDefaultCredentials()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                        Reset ke Default
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeCredentialModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md transition cursor-pointer">
+                            Simpan Kredensial
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI HAPUS ==================== -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Hapus Laporan Ini?</h3>
+            <p class="text-xs text-slate-500 mt-1.5">Data operasional kapal yang dihapus tidak dapat dikembalikan lagi.</p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button onclick="closeDeleteModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="confirmDeleteRecord()" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 transition cursor-pointer">
+                    Ya, Hapus Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFIKASI TOAST ==================== -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toastMessage">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIKA JAVASCRIPT ==================== -->
+    <script>
+        // 1. STATE PENYIMPANAN DATA (Kosong secara default agar petugas UPP input sendiri dari nol)
+        const STORAGE_KEY = 'upp_baranusa_data_clean_v1';
+        let portRecords = [];
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) portRecords = parsed;
+            }
+        } catch (e) {
+            portRecords = [];
+        }
+
+        let isAdmin = false;
+        let currentPort = 'ALL';      // 'ALL', 'Baranusa', 'Bakalang'
+        let periodMode = 'daily';     // 'daily', 'monthly', 'yearly', 'all'
+        let cargoChartInstance = null;
+        let pnbpChartInstance = null;
+        let recordIdToDelete = null;
+
+        // Variabel Peta Interaktif
+        let portMapInstance = null;
+        let markerBaranusa = null;
+        let markerBakalang = null;
+
+        const PORT_COORDS = {
+            Baranusa: { lat: -8.3585, lng: 124.0938, name: 'Pelabuhan Baranusa', desc: 'Kec. Pantar Barat, Kab. Alor, NTT' },
+            Bakalang: { lat: -8.2435, lng: 124.2862, name: 'Pelabuhan Bakalang', desc: 'Kec. Pantar Timur, Kab. Alor, NTT' }
+        };
+
+        // Variabel Pemicu Tersembunyi Portal Admin (Klik 5x logo dalam 2.5 detik atau Alt + A)
+        let secretClickCount = 0;
+        let secretClickTimer = null;
+
+        // Variabel Pemicu Tersembunyi Ganti User & Password pada Logo Pelabuhan (Klik 5x saat mode Admin)
+        let logoCredClickCount = 0;
+        let logoCredClickTimer = null;
+
+        // Kredensial Admin (Default: admin / baranusa123, bisa diganti di panel Admin)
+        const CRED_STORAGE_KEY = 'upp_baranusa_admin_cred_v1';
+        const DEFAULT_CREDENTIALS = { user: 'admin', pass: 'baranusa123' };
+
+        function getAdminCredentials() {
+            try {
+                const raw = localStorage.getItem(CRED_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.user && parsed.pass) {
+                        return { user: String(parsed.user), pass: String(parsed.pass) };
+                    }
+                }
+            } catch (e) {}
+            return { ...DEFAULT_CREDENTIALS };
+        }
+
+        function saveAdminCredentials(user, pass) {
+            try {
+                localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify({ user, pass }));
+            } catch (e) {}
+        }
+
+        function openCredentialModal() {
+            if (!isAdmin) return;
+            const currentCred = getAdminCredentials();
+            document.getElementById('newAdminUser').value = currentCred.user;
+            document.getElementById('newAdminPass').value = '';
+            document.getElementById('confirmAdminPass').value = '';
+            document.getElementById('credentialModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('newAdminUser').focus(), 100);
+        }
+
+        function handlePortLogoSecretTrigger() {
+            if (!isAdmin) {
+                handleSecretAdminTrigger();
+                return;
+            }
+            logoCredClickCount++;
+            clearTimeout(logoCredClickTimer);
+            logoCredClickTimer = setTimeout(() => {
+                logoCredClickCount = 0;
+            }, 2500);
+
+            if (logoCredClickCount >= 5) {
+                logoCredClickCount = 0;
+                openCredentialModal();
+            }
+        }
+
+        function closeCredentialModal() {
+            document.getElementById('credentialModal').classList.add('hidden');
+        }
+
+        function handleUpdateCredentials(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const newUser = document.getElementById('newAdminUser').value.trim();
+            const newPass = document.getElementById('newAdminPass').value;
+            const confirmPass = document.getElementById('confirmAdminPass').value;
+
+            if (!newUser) {
+                showToast('Username tidak boleh kosong!', true);
+                return;
+            }
+            if (newPass.length < 4) {
+                showToast('Password minimal 4 karakter!', true);
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showToast('Konfirmasi password baru tidak cocok!', true);
+                return;
+            }
+
+            saveAdminCredentials(newUser, newPass);
+            closeCredentialModal();
+            showToast(`Username "${newUser}" & password Admin berhasil diperbarui!`);
+        }
+
+        function resetDefaultCredentials() {
+            if (!isAdmin) return;
+            saveAdminCredentials(DEFAULT_CREDENTIALS.user, DEFAULT_CREDENTIALS.pass);
+            document.getElementById('newAdminUser').value = DEFAULT_CREDENTIALS.user;
+            document.getElementById('newAdminPass').value = '';
+            document.getElementById('confirmAdminPass').value = '';
+            showToast('Username & password dikembalikan ke pengaturan awal');
+        }
+
+        function handleSecretAdminTrigger() {
+            if (isAdmin) return;
+            secretClickCount++;
+            clearTimeout(secretClickTimer);
+            secretClickTimer = setTimeout(() => {
+                secretClickCount = 0;
+            }, 2500);
+
+            if (secretClickCount >= 5) {
+                secretClickCount = 0;
+                openLoginModal();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+                e.preventDefault();
+                if (!isAdmin) openLoginModal();
+            }
+        });
+
+        // 2. MANAJEMEN ROLE (ADMIN VS MASYARAKAT)
+        function openLoginModal() {
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+            document.getElementById('loginModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminUser').focus(), 100);
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUser').value.trim();
+            const pass = document.getElementById('adminPass').value;
+            const cred = getAdminCredentials();
+
+            if (user === cred.user && pass === cred.pass) {
+                isAdmin = true;
+                closeLoginModal();
+                updateRoleUI();
+                renderDashboard();
+                showToast('Selamat datang, Admin UPP Baranusa');
+            } else {
+                showToast('Username atau Password tidak valid!', true);
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            cancelEditMode();
+            updateRoleUI();
+            renderDashboard();
+            showToast('Anda telah keluar dari mode Admin');
+        }
+
+        function updateRoleUI() {
+            const adminWorkspace = document.getElementById('adminWorkspace');
+            const btnLogoutAdmin = document.getElementById('btnLogoutAdmin');
+            const roleBadge = document.getElementById('roleBadge');
+            const thAdminAction = document.getElementById('thAdminAction');
+
+            if (isAdmin) {
+                adminWorkspace.classList.remove('hidden');
+                btnLogoutAdmin.classList.remove('hidden');
+                thAdminAction.classList.remove('hidden');
+                roleBadge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300';
+                roleBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> <span>Mode: Admin Petugas</span>';
+            } else {
+                adminWorkspace.classList.add('hidden');
+                btnLogoutAdmin.classList.add('hidden');
+                thAdminAction.classList.add('hidden');
+                roleBadge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                roleBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span>Layanan Informasi Publik</span>';
+            }
+        }
+
+        // 3. INPUT, EDIT & HAPUS DATA OLEH ADMIN
+        function handleAdminSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editRecordId').value;
+
+            const recordPayload = {
+                id: editId ? parseInt(editId) : Date.now(),
+                pelabuhan: document.getElementById('inputPelabuhan').value,
+                tanggal: document.getElementById('inputTanggal').value,
+                jenisKapal: document.getElementById('inputJenisKapal').value,
+                kapal: document.getElementById('inputKapal').value.trim(),
+                noSpb: document.getElementById('inputNoSpb').value.trim(),
+                tujuan: document.getElementById('inputTujuan').value.trim(),
+                bongkar: parseFloat(document.getElementById('inputBongkar').value) || 0,
+                muat: parseFloat(document.getElementById('inputMuat').value) || 0,
+                hasilBumiTon: parseFloat(document.getElementById('inputHasilBumiTon').value) || 0,
+                hasilBumiJenis: document.getElementById('inputHasilBumiJenis').value.trim(),
+                penumpangNaik: parseInt(document.getElementById('inputPenumpangNaik').value) || 0,
+                penumpangTurun: parseInt(document.getElementById('inputPenumpangTurun').value) || 0,
+                bbmLiter: parseFloat(document.getElementById('inputBbmLiter').value) || 0,
+                bbmJenis: document.getElementById('inputBbmJenis').value,
+                pnbp: parseInt(document.getElementById('inputPnbp').value) || 0
+            };
+
+            if (editId) {
+                const index = portRecords.findIndex(r => r.id === parseInt(editId));
+                if (index !== -1) {
+                    portRecords[index] = recordPayload;
+                }
+                showToast(`Data manifest ${recordPayload.kapal} (${recordPayload.noSpb}) berhasil diperbarui!`);
+                cancelEditMode();
+            } else {
+                portRecords.unshift(recordPayload);
+                showToast(`Data ${recordPayload.pelabuhan} (${recordPayload.noSpb}) berhasil dipublikasikan!`);
+                resetFormInputs();
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(portRecords));
+            } catch (err) {}
+
+            // Sinkronkan filter tampilan agar data yang baru diinput/diedit langsung terlihat
+            document.getElementById('filterDailyInput').value = recordPayload.tanggal;
+            document.getElementById('filterMonthlyInput').value = recordPayload.tanggal.slice(0, 7);
+            document.getElementById('filterYearlyInput').value = recordPayload.tanggal.slice(0, 4);
+
+            renderDashboard();
+        }
+
+        function startEditRecord(id) {
+            if (!isAdmin) return;
+            const record = portRecords.find(item => item.id === id);
+            if (!record) return;
+
+            document.getElementById('editRecordId').value = record.id;
+            document.getElementById('inputPelabuhan').value = record.pelabuhan;
+            document.getElementById('inputTanggal').value = record.tanggal;
+            document.getElementById('inputJenisKapal').value = record.jenisKapal || 'KM';
+            document.getElementById('inputKapal').value = record.kapal;
+            document.getElementById('inputNoSpb').value = record.noSpb || '';
+            document.getElementById('inputTujuan').value = record.tujuan;
+            document.getElementById('inputBongkar').value = record.bongkar;
+            document.getElementById('inputMuat').value = record.muat;
+            document.getElementById('inputHasilBumiTon').value = record.hasilBumiTon;
+            document.getElementById('inputHasilBumiJenis').value = record.hasilBumiJenis;
+            document.getElementById('inputPenumpangNaik').value = record.penumpangNaik;
+            document.getElementById('inputPenumpangTurun').value = record.penumpangTurun;
+            document.getElementById('inputBbmLiter').value = record.bbmLiter;
+            document.getElementById('inputBbmJenis').value = record.bbmJenis;
+            document.getElementById('inputPnbp').value = record.pnbp;
+
+            const header = document.getElementById('adminFormHeader');
+            header.className = 'bg-gradient-to-r from-sky-600 to-blue-700 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+            document.getElementById('adminFormTitle').textContent = `Edit Data Laporan: ${record.kapal}`;
+            document.getElementById('adminFormIcon').className = 'fa-solid fa-pen-ruler';
+            document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+            const submitBtn = document.getElementById('btnSubmitAdminForm');
+            submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-600/25 transition flex items-center justify-center gap-2 cursor-pointer';
+            submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Simpan Perubahan Data</span>';
+
+            document.getElementById('adminWorkspace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEditMode() {
+            document.getElementById('editRecordId').value = '';
+            resetFormInputs();
+
+            const header = document.getElementById('adminFormHeader');
+            header.className = 'bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+            document.getElementById('adminFormTitle').textContent = 'Panel Input Data Petugas UPP Baranusa';
+            document.getElementById('adminFormIcon').className = 'fa-solid fa-pen-to-square';
+            document.getElementById('btnCancelEdit').classList.add('hidden');
+
+            const submitBtn = document.getElementById('btnSubmitAdminForm');
+            submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-marine-600 hover:bg-marine-700 text-white font-bold text-sm shadow-lg shadow-marine-600/25 transition flex items-center justify-center gap-2 cursor-pointer';
+            submitBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Simpan &amp; Publikasikan Data</span>';
+        }
+
+        function resetFormInputs() {
+            document.getElementById('inputJenisKapal').value = 'KM';
+            document.getElementById('inputKapal').value = '';
+            document.getElementById('inputNoSpb').value = '';
+            document.getElementById('inputTujuan').value = '';
+            document.getElementById('inputBongkar').value = '';
+            document.getElementById('inputMuat').value = '';
+            document.getElementById('inputHasilBumiTon').value = '';
+            document.getElementById('inputHasilBumiJenis').value = '';
+            document.getElementById('inputPenumpangNaik').value = '';
+            document.getElementById('inputPenumpangTurun').value = '';
+            document.getElementById('inputBbmLiter').value = '';
+            document.getElementById('inputBbmJenis').value = 'Tidak Ada';
+            document.getElementById('inputPnbp').value = '';
+        }
+
+        function promptDeleteRecord(id) {
+            if (!isAdmin) return;
+            recordIdToDelete = id;
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            recordIdToDelete = null;
+            document.getElementById('deleteConfirmModal').classList.add('hidden');
+        }
+
+        function confirmDeleteRecord() {
+            if (!isAdmin || recordIdToDelete === null) return;
+            if (document.getElementById('editRecordId').value == recordIdToDelete) {
+                cancelEditMode();
+            }
+            portRecords = portRecords.filter(item => item.id !== recordIdToDelete);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(portRecords));
+            } catch (err) {}
+            closeDeleteModal();
+            renderDashboard();
+            showToast('Data manifest berhasil dihapus');
+        }
+
+        // 4. FILTER PELABUHAN & PERIODE WAKTU
+        function setPortFilter(port) {
+            currentPort = port;
+            document.querySelectorAll('.port-tab').forEach(btn => {
+                btn.className = 'port-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer';
+            });
+            const activeTab = document.getElementById(`port-btn-${port}`);
+            if (activeTab) {
+                activeTab.className = 'port-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-marine-950 shadow cursor-pointer';
+            }
+
+            // Sorot kartu wilayah kerja yang sedang dipilih
+            document.querySelectorAll('.wilker-card').forEach(card => {
+                card.classList.remove('ring-2', 'ring-marine-600', 'border-marine-500');
+            });
+            if (port !== 'ALL') {
+                const activeCard = document.getElementById(`wilker-card-${port}`);
+                if (activeCard) {
+                    activeCard.classList.add('ring-2', 'ring-marine-600', 'border-marine-500');
+                }
+            }
+
+            renderDashboard();
+        }
+
+        // 5. RENDER DASHBOARD, KPI, TABEL, PETA, DAN GRAFIK
+        function renderDashboard() {
+            const searchQuery = document.getElementById('searchTable').value.toLowerCase();
+            const jenisKapalFilter = document.getElementById('filterJenisKapal').value;
+            const dailyVal = document.getElementById('filterDailyInput').value;
+            const monthlyVal = document.getElementById('filterMonthlyInput').value;
+            const yearlyVal = document.getElementById('filterYearlyInput').value;
+
+            const filteredData = portRecords.filter(item => {
+                if (currentPort !== 'ALL' && item.pelabuhan !== currentPort) return false;
+                if (jenisKapalFilter !== 'ALL' && item.jenisKapal !== jenisKapalFilter) return false;
+
+                if (periodMode === 'daily' && dailyVal && item.tanggal !== dailyVal) return false;
+                if (periodMode === 'monthly' && monthlyVal && !item.tanggal.startsWith(monthlyVal)) return false;
+                if (periodMode === 'yearly' && yearlyVal && !item.tanggal.startsWith(yearlyVal)) return false;
+
+                if (searchQuery) {
+                    const matchKapal = item.kapal.toLowerCase().includes(searchQuery);
+                    const matchSpb = (item.noSpb || '').toLowerCase().includes(searchQuery);
+                    const matchTujuan = item.tujuan.toLowerCase().includes(searchQuery);
+                    const matchHasilBumi = item.hasilBumiJenis.toLowerCase().includes(searchQuery);
+                    const matchPelabuhan = item.pelabuhan.toLowerCase().includes(searchQuery);
+                    const matchJenis = (item.jenisKapal || '').toLowerCase().includes(searchQuery);
+                    if (!matchKapal && !matchSpb && !matchTujuan && !matchHasilBumi && !matchPelabuhan && !matchJenis) return false;
+                }
+
+                return true;
+            });
+
+            let totalBongkar = 0;
+            let totalMuat = 0;
+            let totalHasilBumi = 0;
+            let totalPenumpangNaik = 0;
+            let totalPenumpangTurun = 0;
+            let totalBbm = 0;
+            let totalPnbp = 0;
+            let pnbpBaranusa = 0;
+            let pnbpBakalang = 0;
+
+            let countKM = 0;
+            let countKLM = 0;
+            let countFery = 0;
+            let countPromotor = 0;
+
+            filteredData.forEach(item => {
+                totalBongkar += item.bongkar;
+                totalMuat += item.muat;
+                totalHasilBumi += item.hasilBumiTon;
+                totalPenumpangNaik += item.penumpangNaik;
+                totalPenumpangTurun += item.penumpangTurun;
+                totalBbm += item.bbmLiter;
+                totalPnbp += item.pnbp;
+                if (item.pelabuhan === 'Baranusa') pnbpBaranusa += item.pnbp;
+                if (item.pelabuhan === 'Bakalang') pnbpBakalang += item.pnbp;
+
+                if (item.jenisKapal === 'KM') countKM++;
+                else if (item.jenisKapal === 'KLM') countKLM++;
+                else if (item.jenisKapal === 'Fery') countFery++;
+                else if (item.jenisKapal === 'Promotor') countPromotor++;
+            });
+
+            document.getElementById('statBongkar').textContent = `${totalBongkar.toLocaleString('id-ID')} T`;
+            document.getElementById('statMuat').textContent = `${totalMuat.toLocaleString('id-ID')} T`;
+            document.getElementById('statHasilBumi').textContent = `${totalHasilBumi.toLocaleString('id-ID')} Ton`;
+            document.getElementById('statPenumpangNaik').textContent = totalPenumpangNaik.toLocaleString('id-ID');
+            document.getElementById('statPenumpangTurun').textContent = totalPenumpangTurun.toLocaleString('id-ID');
+            document.getElementById('statTotalPenumpang').innerHTML = `<i class="fa-solid fa-person-walking-luggage text-violet-500"></i> <span>Total mobilitas: ${(totalPenumpangNaik + totalPenumpangTurun).toLocaleString('id-ID')} Jiwa</span>`;
+            document.getElementById('statBbm').textContent = `${totalBbm.toLocaleString('id-ID')} Liter`;
+            document.getElementById('statPnbp').textContent = formatRupiah(totalPnbp);
+            document.getElementById('statKapal').textContent = `${filteredData.length} Call`;
+
+            document.getElementById('countKM').textContent = countKM;
+            document.getElementById('countKLM').textContent = countKLM;
+            document.getElementById('countFery').textContent = countFery;
+            document.getElementById('countPromotor').textContent = countPromotor;
+
+            document.getElementById('pnbpBaranusaVal').textContent = formatRupiah(pnbpBaranusa);
+            document.getElementById('pnbpBakalangVal').textContent = formatRupiah(pnbpBakalang);
+
+            // Hitung jumlah kunjungan per masing-masing Wilayah Kerja (sesuai periode waktu yang aktif)
+            // Hitung jumlah kunjungan per pelabuhan aktif (Baranusa & Bakalang) sesuai periode waktu
+            ['Baranusa', 'Bakalang'].forEach(w => {
+                const count = portRecords.filter(item => {
+                    if (item.pelabuhan !== w) return false;
+                    if (periodMode === 'daily' && dailyVal && item.tanggal !== dailyVal) return false;
+                    if (periodMode === 'monthly' && monthlyVal && !item.tanggal.startsWith(monthlyVal)) return false;
+                    if (periodMode === 'yearly' && yearlyVal && !item.tanggal.startsWith(yearlyVal)) return false;
+                    return true;
+                }).length;
+                const badgeEl = document.getElementById(`wilker-count-${w}`);
+                if (badgeEl) badgeEl.textContent = `${count} Call`;
+            });
+
+            // Render Tabel
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filteredData.forEach(item => {
+                    const badgeClass = item.pelabuhan === 'Baranusa'
+                        ? 'bg-sky-100 text-sky-800 border-sky-200'
+                        : 'bg-amber-100 text-amber-800 border-amber-200';
+
+                    const vesselTypeColors = {
+                        'KM': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                        'KLM': 'bg-teal-100 text-teal-800 border-teal-200',
+                        'Fery': 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                        'Promotor': 'bg-orange-100 text-orange-800 border-orange-200'
+                    };
+                    const jenisBadgeClass = vesselTypeColors[item.jenisKapal] || 'bg-slate-100 text-slate-800 border-slate-200';
+
+                    const bbmBadge = item.bbmLiter > 0
+                        ? `<div class="font-bold text-rose-700">${item.bbmLiter.toLocaleString('id-ID')} L</div>
+                           <div class="text-[11px] text-slate-500">${escapeHtml(item.bbmJenis)}</div>`
+                        : `<span class="text-xs text-slate-400">-</span>`;
+
+                    const adminCell = isAdmin
+                        ? `<td class="py-3.5 px-4 text-center whitespace-nowrap">
+                               <div class="inline-flex items-center gap-1">
+                                   <button onclick="startEditRecord(${item.id})" title="Edit Data" class="p-2 rounded-lg text-sky-600 hover:bg-sky-50 transition cursor-pointer">
+                                       <i class="fa-solid fa-pen-to-square"></i>
+                                   </button>
+                                   <button onclick="promptDeleteRecord(${item.id})" title="Hapus Data" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                       <i class="fa-solid fa-trash-can"></i>
+                                   </button>
+                               </div>
+                           </td>`
+                        : '';
+
+                    const row = `
+                        <tr class="hover:bg-slate-50/90 transition">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <div class="font-semibold text-slate-700 text-xs">${escapeHtml(item.tanggal)}</div>
+                                <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold border border-slate-200">
+                                    <i class="fa-solid fa-file-shield text-amber-600 text-[10px]"></i>
+                                    <span>${escapeHtml(item.noSpb || '-')}</span>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
+                                    Pel. ${escapeHtml(item.pelabuhan)}
+                                </span>
+                                <div class="text-xs font-semibold text-slate-600 mt-1 flex items-center gap-1">
+                                    <i class="fa-solid fa-arrow-right-long text-slate-400 text-[10px]"></i>
+                                    <span>${escapeHtml(item.tujuan)}</span>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${jenisBadgeClass} mb-1">
+                                    ${escapeHtml(item.jenisKapal || 'KM')}
+                                </span>
+                                <div class="font-bold text-slate-800">${escapeHtml(item.kapal)}</div>
+                            </td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                <div class="text-xs font-semibold text-sky-700">B: ${item.bongkar.toLocaleString('id-ID')} T</div>
+                                <div class="text-xs font-semibold text-indigo-700">M: ${item.muat.toLocaleString('id-ID')} T</div>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <div class="font-bold text-emerald-700 text-xs">${item.hasilBumiTon.toLocaleString('id-ID')} Ton</div>
+                                <div class="text-xs text-slate-600">${escapeHtml(item.hasilBumiJenis)}</div>
+                            </td>
+                            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 text-xs font-bold">
+                                    <i class="fa-solid fa-arrow-up text-[10px]"></i> ${item.penumpangNaik}
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-50 text-fuchsia-700 text-xs font-bold ml-1">
+                                    <i class="fa-solid fa-arrow-down text-[10px]"></i> ${item.penumpangTurun}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-right whitespace-nowrap">${bbmBadge}</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-marine-900 whitespace-nowrap">${formatRupiah(item.pnbp)}</td>
+                            ${adminCell}
+                        </tr>
+                    `;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            updateCharts(filteredData, pnbpBaranusa, pnbpBakalang);
+        }
+
+        // 6. UPDATE GRAFIK CHART.JS
+        function updateCharts(filteredData, pnbpBaranusa, pnbpBakalang) {
+            let bongkarBaranusa = 0, muatBaranusa = 0, bumiBaranusa = 0;
+            let bongkarBakalang = 0, muatBakalang = 0, bumiBakalang = 0;
+
+            filteredData.forEach(d => {
+                if (d.pelabuhan === 'Baranusa') {
+                    bongkarBaranusa += d.bongkar;
+                    muatBaranusa += d.muat;
+                    bumiBaranusa += d.hasilBumiTon;
+                } else {
+                    bongkarBakalang += d.bongkar;
+                    muatBakalang += d.muat;
+                    bumiBakalang += d.hasilBumiTon;
+                }
+            });
+
+            const ctxCargo = document.getElementById('cargoChart').getContext('2d');
+            if (cargoChartInstance) cargoChartInstance.destroy();
+
+            cargoChartInstance = new Chart(ctxCargo, {
+                type: 'bar',
+                data: {
+                    labels: ['Pelabuhan Baranusa', 'Pelabuhan Bakalang'],
+                    datasets: [
+                        {
+                            label: 'Bongkar Umum (Ton)',
+                            data: [bongkarBaranusa, bongkarBakalang],
+                            backgroundColor: '#0284c7',
+                            borderRadius: 6,
+                            barPercentage: 0.65
+                        },
+                        {
+                            label: 'Muat Umum (Ton)',
+                            data: [muatBaranusa, muatBakalang],
+                            backgroundColor: '#6366f1',
+                            borderRadius: 6,
+                            barPercentage: 0.65
+                        },
+                        {
+                            label: 'Muatan Hasil Bumi (Ton)',
+                            data: [bumiBaranusa, bumiBakalang],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6,
+                            barPercentage: 0.65
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter', weight: '600' } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const ctxPnbp = document.getElementById('pnbpChart').getContext('2d');
+            if (pnbpChartInstance) pnbpChartInstance.destroy();
+
+            const hasPnbp = (pnbpBaranusa + pnbpBakalang) > 0;
+            pnbpChartInstance = new Chart(ctxPnbp, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pel. Baranusa', 'Pel. Bakalang'],
+                    datasets: [{
+                        data: hasPnbp ? [pnbpBaranusa, pnbpBakalang] : [1, 1],
+                        backgroundColor: hasPnbp ? ['#0284c7', '#f59e0b'] : ['#e2e8f0', '#cbd5e1'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, font: { family: 'Inter', size: 11 } } },
+                        tooltip: {
+                            enabled: hasPnbp,
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ` ${ctx.label}: ${formatRupiah(ctx.raw)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 7. UTILITAS FORMAT RUPIAH, ESCAPE HTML & NOTIFIKASI TOAST
+        function formatRupiah(angka) {
+            return 'Rp ' + (Number(angka) || 0).toLocaleString('id-ID');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const toastBox = document.getElementById('toastBox');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toastMessage.textContent = message;
+            toastIcon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+                : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+
+            toastBox.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // 8. INISIALISASI SAAT HALAMAN DIMUAT
+        window.onload = function () {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+
+            document.getElementById('inputTanggal').value = todayStr;
+            document.getElementById('filterDailyInput').value = todayStr;
+            document.getElementById('filterMonthlyInput').value = `${yyyy}-${mm}`;
+            document.getElementById('filterYearlyInput').value = String(yyyy);
+
+            updateRoleUI();
+            renderDashboard();
+        };
+    </script>
+</body>
+</html>
